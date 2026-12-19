@@ -1,12 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useSearchParams } from "next/navigation";
 import { ChannelEditor } from "@/components/ChannelEditor";
 import { ComparePlans, type ComparedPlan } from "@/components/ComparePlans";
 import { OptimizePanel } from "@/components/OptimizePanel";
 import { PlanCharts } from "@/components/PlanCharts";
 import { ResultsTable } from "@/components/ResultsTable";
 import { SummaryCards } from "@/components/SummaryCards";
+import { downloadCsv, resultsToCsv } from "@/lib/csv";
 import {
   EngineError,
   applyOptimizedSpends,
@@ -24,6 +26,14 @@ import {
   channelFromPreset,
   defaultPlan,
 } from "@/lib/presets";
+import { parsePlanData } from "@/lib/schema";
+import { decodePlan, shareUrl } from "@/lib/share";
+import {
+  loadSavedPlans,
+  loadStoredPlan,
+  saveSavedPlans,
+  saveStoredPlan,
+} from "@/lib/storage";
 import type {
   Channel,
   OptimizeObjective,
@@ -56,12 +66,84 @@ function safeEvaluate(plan: Plan): {
   }
 }
 
+interface BootState {
+  plan: Plan;
+  saved: ComparedPlan[];
+  status: string | null;
+}
+
+const SERVER_BOOT: BootState = {
+  plan: defaultPlan(),
+  saved: [],
+  status: null,
+};
+
+let bootCacheKey = "";
+let bootCacheValue = JSON.stringify(SERVER_BOOT);
+
+function subscribeNoop(): () => void {
+  return () => {};
+}
+
+function comparedFromSaved(plans: ReturnType<typeof loadSavedPlans>): ComparedPlan[] {
+  return plans.flatMap((item) => {
+    const evaluated = safeEvaluate(item.plan);
+    return evaluated.result
+      ? [{ id: item.id, plan: item.plan, result: evaluated.result }]
+      : [];
+  });
+}
+
+function readBootState(encoded: string | null): BootState {
+  if (encoded) {
+    const decoded = decodePlan(encoded);
+    if (decoded.ok) {
+      return {
+        plan: decoded.value,
+        saved: comparedFromSaved(loadSavedPlans()),
+        status: "Restored plan from the share link.",
+      };
+    }
+    return {
+      plan: loadStoredPlan() ?? defaultPlan(),
+      saved: comparedFromSaved(loadSavedPlans()),
+      status: decoded.errors[0] ?? "Share link could not be restored.",
+    };
+  }
+  return {
+    plan: loadStoredPlan() ?? defaultPlan(),
+    saved: comparedFromSaved(loadSavedPlans()),
+    status: null,
+  };
+}
+
+function getClientBootJson(encoded: string | null): string {
+  const key = `${encoded ?? ""}|${typeof localStorage === "undefined" ? "" : "client"}`;
+  if (key === bootCacheKey && bootCacheValue) {
+    return bootCacheValue;
+  }
+  bootCacheKey = key;
+  bootCacheValue = JSON.stringify(readBootState(encoded));
+  return bootCacheValue;
+}
+
 export function PlannerApp() {
-  const [plan, setPlan] = useState<Plan>(defaultPlan);
+  const searchParams = useSearchParams();
+  const encoded = searchParams.get("p");
+  const bootJson = useSyncExternalStore(
+    subscribeNoop,
+    () => getClientBootJson(encoded),
+    () => JSON.stringify(SERVER_BOOT),
+  );
+  const boot = useMemo(() => JSON.parse(bootJson) as BootState, [bootJson]);
+  const [draftPlan, setDraftPlan] = useState<Plan | null>(null);
+  const [draftSaved, setDraftSaved] = useState<ComparedPlan[] | null>(null);
+  const [status, setStatus] = useState<string | null>(null);
   const [optimizeError, setOptimizeError] = useState<string | null>(null);
   const [before, setBefore] = useState<PlanResult | null>(null);
   const [after, setAfter] = useState<PlanResult | null>(null);
-  const [saved, setSaved] = useState<ComparedPlan[]>([]);
+  const plan = draftPlan ?? boot.plan;
+  const saved = draftSaved ?? boot.saved;
   const evaluation = useMemo(() => safeEvaluate(plan), [plan]);
   const scenarioChannels = useMemo(() => {
     try {
@@ -70,6 +152,31 @@ export function PlannerApp() {
       return plan.channels;
     }
   }, [plan]);
+
+  useEffect(() => {
+    saveStoredPlan(plan);
+    saveSavedPlans(
+      saved.map((item) => ({
+        id: item.id,
+        savedAt: new Date().toISOString(),
+        plan: item.plan,
+      })),
+    );
+  }, [plan, saved]);
+
+  function setPlan(updater: Plan | ((current: Plan) => Plan)) {
+    setDraftPlan((current) => {
+      const base = current ?? boot.plan;
+      return typeof updater === "function" ? updater(base) : updater;
+    });
+  }
+
+  function setSaved(updater: ComparedPlan[] | ((current: ComparedPlan[]) => ComparedPlan[])) {
+    setDraftSaved((current) => {
+      const base = current ?? boot.saved;
+      return typeof updater === "function" ? updater(base) : updater;
+    });
+  }
 
   function updateChannel(id: string, patch: Partial<Channel>) {
     setPlan((current) => ({
@@ -124,6 +231,44 @@ export function PlannerApp() {
     ]);
   }
 
+  async function copyShareLink() {
+    try {
+      const url = shareUrl(window.location.origin, window.location.pathname, plan);
+      await navigator.clipboard.writeText(url);
+      window.history.replaceState(null, "", url);
+      setStatus("Share link copied.");
+    } catch {
+      setStatus("Could not copy the share link.");
+    }
+  }
+
+  function exportCsv() {
+    if (!evaluation.result) {
+      setStatus("Fix the plan before exporting CSV.");
+      return;
+    }
+    downloadCsv(
+      `${plan.name.replaceAll(" ", "-").toLowerCase() || "plan"}-results.csv`,
+      resultsToCsv(plan, evaluation.result),
+    );
+    setStatus("CSV downloaded.");
+  }
+
+  async function importPlanFile(file: File) {
+    try {
+      const text = await file.text();
+      const parsed = parsePlanData(JSON.parse(text) as unknown);
+      if (!parsed.ok) {
+        setStatus(parsed.errors[0] ?? "Imported file is not a valid plan.");
+        return;
+      }
+      setPlan(parsed.value);
+      setStatus("Imported plan from file.");
+    } catch {
+      setStatus("Could not read that file.");
+    }
+  }
+
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-8">
       <header className="flex flex-col gap-2">
@@ -137,6 +282,32 @@ export function PlannerApp() {
           Model spend across channels with diminishing returns. Results update as
           you edit. This is a scenario model, not a forecast.
         </p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <button type="button" className="btn btn-primary" onClick={() => void copyShareLink()}>
+            Copy share link
+          </button>
+          <button type="button" className="btn btn-ghost" onClick={exportCsv}>
+            Export CSV
+          </button>
+          <label className="btn btn-ghost">
+            Import JSON
+            <input
+              className="sr-only"
+              type="file"
+              accept="application/json,.json"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (file) {
+                  void importPlanFile(file);
+                }
+                event.target.value = "";
+              }}
+            />
+          </label>
+        </div>
+        {status ?? boot.status ? (
+          <p className="text-sm text-muted">{status ?? boot.status}</p>
+        ) : null}
       </header>
 
       <section className="panel grid gap-4 p-4 md:grid-cols-3">
