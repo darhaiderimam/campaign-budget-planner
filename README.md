@@ -1,10 +1,19 @@
 # Campaign Budget Planner
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-black?logo=vercel&logoColor=white)](https://campaign-budget-planners.vercel.app/)
+[![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js&logoColor=white)](https://nextjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
 Split a marketing budget across channels and project conversions, revenue, ROAS, CPA, and profit — entirely in the browser.
 
-![Planner screenshot placeholder](docs/screenshot-planner.svg)
+## Live demo
 
-![Methodology screenshot placeholder](docs/screenshot-methodology.svg)
+**https://campaign-budget-planners.vercel.app/**
+
+![Campaign Budget Planner screenshot](docs/screenshot.png)
+
+![Methodology screenshot](docs/screenshot-methodology.png)
 
 ## Pitch
 
