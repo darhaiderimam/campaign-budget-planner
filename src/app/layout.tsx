@@ -17,6 +17,9 @@ export const metadata: Metadata = {
   title: "Campaign Budget Planner",
   description:
     "Split a marketing budget across channels and project conversions, revenue, ROAS, and profit.",
+  icons: {
+    icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
