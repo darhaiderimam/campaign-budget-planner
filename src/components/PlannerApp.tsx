@@ -9,6 +9,7 @@ import { PlanCharts } from "@/components/PlanCharts";
 import { ResultsTable } from "@/components/ResultsTable";
 import { SummaryCards } from "@/components/SummaryCards";
 import { downloadCsv, resultsToCsv } from "@/lib/csv";
+import { downloadPlanPdf } from "@/lib/pdf";
 import {
   EngineError,
   applyOptimizedSpends,
@@ -273,6 +274,19 @@ export function PlannerApp() {
     setStatus("CSV downloaded.");
   }
 
+  function savePdf() {
+    if (!evaluation.result || !evaluation.scenarios) {
+      setStatus("Fix the plan before saving a PDF.");
+      return;
+    }
+    try {
+      downloadPlanPdf(plan, evaluation.result, evaluation.scenarios);
+      setStatus("PDF downloaded.");
+    } catch {
+      setStatus("Could not save the PDF.");
+    }
+  }
+
   async function importPlanFile(file: File) {
     try {
       const text = await file.text();
@@ -289,19 +303,16 @@ export function PlannerApp() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-8">
-      <header className="flex flex-col gap-2">
-        <p className="text-sm font-semibold uppercase tracking-[0.16em] text-accent">
-          Campaign Budget Planner
-        </p>
-        <h1 className="text-3xl font-semibold tracking-tight">
-          Split a budget. See the range.
-        </h1>
-        <p className="max-w-3xl text-muted">
-          Model spend across channels with diminishing returns. Results update as you
-          edit. This is a scenario model, not a forecast.
-        </p>
-        <div className="mt-2 flex flex-wrap gap-2">
+    <div className="page-shell">
+      <header className="page-head">
+        <div>
+          <h1>Campaign budget</h1>
+          <p className="lede">
+            Enter channel costs and spend. Conversions, revenue, and the low-to-high
+            range update as you type. This is a scenario model, not a forecast.
+          </p>
+        </div>
+        <div className="toolbar">
           <button
             type="button"
             className="btn btn-primary"
@@ -311,6 +322,9 @@ export function PlannerApp() {
           </button>
           <button type="button" className="btn btn-ghost" onClick={exportCsv}>
             Export CSV
+          </button>
+          <button type="button" className="btn btn-ghost" onClick={savePdf}>
+            Save PDF
           </button>
           <label className="btn btn-ghost">
             Import JSON
@@ -329,7 +343,7 @@ export function PlannerApp() {
           </label>
         </div>
         {(status ?? boot.status) ? (
-          <p className="text-sm text-muted" role="status" aria-live="polite">
+          <p className="status-line basis-full" role="status" aria-live="polite">
             {status ?? boot.status}
           </p>
         ) : null}
@@ -398,9 +412,9 @@ export function PlannerApp() {
       />
 
       <section className="panel p-4">
-        <h2 className="text-lg font-semibold">Add a channel preset</h2>
-        <p className="mt-1 text-sm text-muted">{PRESET_DISCLAIMER}</p>
-        <div className="mt-3 flex flex-wrap gap-2">
+        <h2 className="text-xl">Add a channel preset</h2>
+        <p className="note mt-1">{PRESET_DISCLAIMER}</p>
+        <div className="preset-row mt-3">
           {CHANNEL_PRESETS.map((preset) => (
             <button
               key={preset.key}
@@ -417,7 +431,7 @@ export function PlannerApp() {
 
       <section className="grid gap-4">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold">Channels</h2>
+          <h2 className="text-xl">Channels</h2>
           <p className="text-sm text-muted">{plan.channels.length} in this plan</p>
         </div>
         {plan.channels.length === 0 ? (

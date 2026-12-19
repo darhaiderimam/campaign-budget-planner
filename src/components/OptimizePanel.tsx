@@ -22,10 +22,10 @@ export function OptimizePanel({
     <section className="panel p-4" aria-labelledby="optimize-heading">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="optimize-heading" className="text-lg font-semibold">
+          <h2 id="optimize-heading" className="text-xl">
             Optimize
           </h2>
-          <p className="text-sm text-muted">
+          <p className="note mt-1">
             Locked channels keep their spend. Profit mode can leave budget unspent.
           </p>
         </div>
@@ -56,37 +56,33 @@ export function OptimizePanel({
       ) : null}
       {before && after ? (
         <div className="mt-4 overflow-x-auto">
-          <table className="min-w-full text-left text-sm">
-            <thead className="text-xs uppercase tracking-wide text-muted">
+          <table className="data-table min-w-full">
+            <thead>
               <tr>
-                <th className="px-2 py-2"> </th>
-                <th className="px-2 py-2">Spend</th>
-                <th className="px-2 py-2">Conversions</th>
-                <th className="px-2 py-2">Revenue</th>
-                <th className="px-2 py-2">ROAS</th>
-                <th className="px-2 py-2">Profit</th>
+                <th> </th>
+                <th>Spend</th>
+                <th>Conversions</th>
+                <th>Revenue</th>
+                <th>ROAS</th>
+                <th>Profit</th>
               </tr>
             </thead>
             <tbody>
-              <tr className="border-t border-line">
-                <td className="px-2 py-2 font-medium">Before</td>
-                <td className="px-2 py-2">{formatMoney(before.totals.spend)}</td>
-                <td className="px-2 py-2">
-                  {formatNumber(before.totals.conversions, 1)}
-                </td>
-                <td className="px-2 py-2">{formatMoney(before.totals.revenue)}</td>
-                <td className="px-2 py-2">{formatRatio(before.totals.roas)}</td>
-                <td className="px-2 py-2">{formatMoney(before.totals.profit)}</td>
+              <tr>
+                <td>Before</td>
+                <td>{formatMoney(before.totals.spend)}</td>
+                <td>{formatNumber(before.totals.conversions, 1)}</td>
+                <td>{formatMoney(before.totals.revenue)}</td>
+                <td>{formatRatio(before.totals.roas)}</td>
+                <td>{formatMoney(before.totals.profit)}</td>
               </tr>
-              <tr className="border-t border-line">
-                <td className="px-2 py-2 font-medium">After</td>
-                <td className="px-2 py-2">{formatMoney(after.totals.spend)}</td>
-                <td className="px-2 py-2">
-                  {formatNumber(after.totals.conversions, 1)}
-                </td>
-                <td className="px-2 py-2">{formatMoney(after.totals.revenue)}</td>
-                <td className="px-2 py-2">{formatRatio(after.totals.roas)}</td>
-                <td className="px-2 py-2">{formatMoney(after.totals.profit)}</td>
+              <tr>
+                <td>After</td>
+                <td>{formatMoney(after.totals.spend)}</td>
+                <td>{formatNumber(after.totals.conversions, 1)}</td>
+                <td>{formatMoney(after.totals.revenue)}</td>
+                <td>{formatRatio(after.totals.roas)}</td>
+                <td>{formatMoney(after.totals.profit)}</td>
               </tr>
             </tbody>
           </table>

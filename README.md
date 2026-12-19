@@ -31,6 +31,7 @@ No backend. No database. Plans live in `localStorage` and in a compact share lin
 - Compare up to 3 saved plans side by side
 - Share link that encodes the plan with lz-string and restores it after Zod validation
 - CSV export of results
+- PDF save of the current plan, totals, channel results, scenario range, and assumptions
 - `/methodology` page with the formulas in plain language
 
 ## How the model works
@@ -69,6 +70,7 @@ flowchart LR
   UI --> Storage[localStorage]
   UI --> URL[lz-string share link]
   UI --> CSV[CSV export]
+  UI --> PDF[PDF save]
 ```
 
 - `src/lib/engine/` — pure TypeScript math, no React or browser APIs
@@ -116,7 +118,7 @@ Import the GitHub repo in Vercel. Framework: Next.js. Build command: `npm run bu
 - **Month 1:** monthly phasing of the same budget across a flight calendar
 - **Month 2:** break-even and payback views from contribution margin
 - **Month 3:** optional cloud save for teams
-- **Month 4:** PDF report export for stakeholder reviews
+- **Month 4:** monthly notes on the saved PDF for stakeholder reviews
 
 ## License
 

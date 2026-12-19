@@ -1,16 +1,12 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -24,20 +20,23 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
+    <html lang="en" className={`${jakarta.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <a className="skip-link" href="#main">
           Skip to content
         </a>
-        <div className="border-b border-line bg-panel">
-          <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-            <Link href="/" className="font-semibold">
-              Campaign Budget Planner
+        <div className="masthead">
+          <div className="masthead-inner">
+            <Link href="/" className="brand">
+              <span className="brand-mark" aria-hidden="true">
+                CB
+              </span>
+              <span>
+                <strong>Campaign Budget Planner</strong>
+                <em>media planning</em>
+              </span>
             </Link>
-            <nav className="flex gap-4 text-sm" aria-label="Primary">
+            <nav aria-label="Primary">
               <Link href="/">Planner</Link>
               <Link href="/methodology">Methodology</Link>
             </nav>

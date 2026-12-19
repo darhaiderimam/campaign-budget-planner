@@ -57,10 +57,13 @@ export function ChannelEditor({
   const sliderMax = Math.max(channel.maxSpend, channel.spend, 1);
 
   return (
-    <article className="panel p-4" aria-labelledby={`${channel.id}-title`}>
+    <article
+      className={`panel channel-sheet p-4${channel.enabled ? "" : " is-off"}`}
+      aria-labelledby={`${channel.id}-title`}
+    >
       <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 id={`${channel.id}-title`} className="text-base font-semibold">
+          <h3 id={`${channel.id}-title`} className="text-lg">
             {channel.name || "Untitled channel"}
           </h3>
           <p className="text-sm text-muted">
@@ -68,7 +71,7 @@ export function ChannelEditor({
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <label className="btn btn-ghost">
+          <label className="choice">
             <input
               type="checkbox"
               checked={channel.enabled}
@@ -76,7 +79,7 @@ export function ChannelEditor({
             />
             Enabled
           </label>
-          <label className="btn btn-ghost">
+          <label className="choice">
             <input
               type="checkbox"
               checked={channel.locked}

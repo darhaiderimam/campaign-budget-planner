@@ -20,7 +20,9 @@ import { linearConversionsPerDollar, responseCurve } from "@/lib/engine";
 import { formatMoney, formatNumber, formatRatio } from "@/lib/format";
 import type { Channel, PlanResult, ScenarioBundle } from "@/lib/types";
 
-const COLORS = ["#0f766e", "#0284c7", "#d97706", "#7c3aed", "#e11d48", "#0d9488"];
+const COLORS = ["#5b8def", "#5aa89a", "#9a8ad4", "#e39a78", "#7aa2c8", "#c4b07a"];
+const GRID = "#e3e8f0";
+const AXIS = "#6a7588";
 
 export function PlanCharts({
   channels,
@@ -66,7 +68,7 @@ export function PlanCharts({
     <section className="grid gap-4" aria-label="Plan charts">
       <div className="grid gap-4 lg:grid-cols-2">
         <article className="panel p-4">
-          <h2 className="mb-3 text-lg font-semibold">Spend split</h2>
+          <h2 className="mb-3 text-xl">Spend split</h2>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
@@ -83,43 +85,43 @@ export function PlanCharts({
         </article>
 
         <article className="panel p-4">
-          <h2 className="mb-3 text-lg font-semibold">Revenue by channel</h2>
+          <h2 className="mb-3 text-xl">Revenue by channel</h2>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={revenueBars}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="name" hide={revenueBars.length > 4} />
-                <YAxis />
+                <CartesianGrid stroke={GRID} strokeDasharray="2 4" />
+                <XAxis dataKey="name" hide={revenueBars.length > 4} stroke={AXIS} />
+                <YAxis stroke={AXIS} />
                 <Tooltip formatter={(value) => formatMoney(Number(value))} />
-                <Bar dataKey="revenue" fill="#0f766e" />
+                <Bar dataKey="revenue" fill="#5b8def" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </article>
 
         <article className="panel p-4">
-          <h2 className="mb-3 text-lg font-semibold">ROAS by channel</h2>
+          <h2 className="mb-3 text-xl">ROAS by channel</h2>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={roasBars}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="name" hide={roasBars.length > 4} />
-                <YAxis />
+                <CartesianGrid stroke={GRID} strokeDasharray="2 4" />
+                <XAxis dataKey="name" hide={roasBars.length > 4} stroke={AXIS} />
+                <YAxis stroke={AXIS} />
                 <Tooltip formatter={(value) => formatRatio(Number(value))} />
-                <Bar dataKey="roas" fill="#0284c7" />
+                <Bar dataKey="roas" fill="#5aa89a" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </article>
 
         <article className="panel p-4">
-          <h2 className="mb-3 text-lg font-semibold">Low / expected / high</h2>
+          <h2 className="mb-3 text-xl">Low / expected / high</h2>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={scenarioBars}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="name" />
-                <YAxis />
+                <CartesianGrid stroke={GRID} strokeDasharray="2 4" />
+                <XAxis dataKey="name" stroke={AXIS} />
+                <YAxis stroke={AXIS} />
                 <Tooltip
                   formatter={(value, name) =>
                     name === "revenue"
@@ -128,8 +130,8 @@ export function PlanCharts({
                   }
                 />
                 <Legend />
-                <Bar dataKey="conversions" fill="#0f766e" />
-                <Bar dataKey="revenue" fill="#d97706" />
+                <Bar dataKey="conversions" fill="#9a8ad4" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="revenue" fill="#5b8def" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -150,13 +152,13 @@ export function PlanCharts({
             const current = result.channels.find((row) => row.channelId === channel.id);
             return (
               <article key={channel.id} className="panel p-4">
-                <h3 className="mb-3 font-semibold">{channel.name} response curve</h3>
+                <h3 className="mb-3 text-lg">{channel.name} response curve</h3>
                 <div className="h-56">
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={curve}>
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="spend" type="number" />
-                      <YAxis />
+                      <CartesianGrid stroke={GRID} strokeDasharray="2 4" />
+                      <XAxis dataKey="spend" type="number" stroke={AXIS} />
+                      <YAxis stroke={AXIS} />
                       <Tooltip
                         formatter={(value) => formatNumber(Number(value), 1)}
                         labelFormatter={(label) => formatMoney(Number(label))}
@@ -164,7 +166,8 @@ export function PlanCharts({
                       <Line
                         type="monotone"
                         dataKey="conversions"
-                        stroke="#0f766e"
+                        stroke="#5b8def"
+                        strokeWidth={2}
                         dot={false}
                       />
                       {current ? (
@@ -172,7 +175,7 @@ export function PlanCharts({
                           x={current.spend}
                           y={current.conversions}
                           r={5}
-                          fill="#e11d48"
+                          fill="#e39a78"
                         />
                       ) : null}
                     </LineChart>
