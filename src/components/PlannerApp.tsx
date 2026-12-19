@@ -2,37 +2,74 @@
 
 import { useMemo, useState } from "react";
 import { ChannelEditor } from "@/components/ChannelEditor";
+import { ComparePlans, type ComparedPlan } from "@/components/ComparePlans";
+import { OptimizePanel } from "@/components/OptimizePanel";
+import { PlanCharts } from "@/components/PlanCharts";
 import { ResultsTable } from "@/components/ResultsTable";
 import { SummaryCards } from "@/components/SummaryCards";
-import { EngineError, applyScenario, evaluatePlan } from "@/lib/engine";
+import {
+  EngineError,
+  applyOptimizedSpends,
+  applyScenario,
+  evaluatePlan,
+  evaluateScenarios,
+  optimizePlan,
+} from "@/lib/engine";
 import { validateChannel, validatePlan } from "@/lib/engine/validate";
 import { parseNumberInput } from "@/lib/format";
+import { createId } from "@/lib/ids";
 import {
   CHANNEL_PRESETS,
   PRESET_DISCLAIMER,
   channelFromPreset,
   defaultPlan,
 } from "@/lib/presets";
-import type { Channel, Plan, PlanResult } from "@/lib/types";
+import type {
+  Channel,
+  OptimizeObjective,
+  Plan,
+  PlanResult,
+  ScenarioBundle,
+} from "@/lib/types";
 
-function safeEvaluate(plan: Plan): { result: PlanResult | null; errors: string[] } {
+function safeEvaluate(plan: Plan): {
+  result: PlanResult | null;
+  scenarios: ScenarioBundle | null;
+  errors: string[];
+} {
   const errors = validatePlan(plan);
   if (errors.length) {
-    return { result: null, errors };
+    return { result: null, scenarios: null, errors };
   }
   try {
-    return { result: evaluatePlan(applyScenario(plan, plan.scenario)), errors: [] };
+    const scenarioPlan = applyScenario(plan, plan.scenario);
+    return {
+      result: evaluatePlan(scenarioPlan),
+      scenarios: evaluateScenarios(plan),
+      errors: [],
+    };
   } catch (error) {
     if (error instanceof EngineError) {
-      return { result: null, errors: error.errors };
+      return { result: null, scenarios: null, errors: error.errors };
     }
-    return { result: null, errors: ["Could not evaluate this plan."] };
+    return { result: null, scenarios: null, errors: ["Could not evaluate this plan."] };
   }
 }
 
 export function PlannerApp() {
   const [plan, setPlan] = useState<Plan>(defaultPlan);
+  const [optimizeError, setOptimizeError] = useState<string | null>(null);
+  const [before, setBefore] = useState<PlanResult | null>(null);
+  const [after, setAfter] = useState<PlanResult | null>(null);
+  const [saved, setSaved] = useState<ComparedPlan[]>([]);
   const evaluation = useMemo(() => safeEvaluate(plan), [plan]);
+  const scenarioChannels = useMemo(() => {
+    try {
+      return applyScenario(plan, plan.scenario).channels;
+    } catch {
+      return plan.channels;
+    }
+  }, [plan]);
 
   function updateChannel(id: string, patch: Partial<Channel>) {
     setPlan((current) => ({
@@ -52,6 +89,39 @@ export function PlannerApp() {
       ...current,
       channels: [...current.channels, channelFromPreset(preset, 0)],
     }));
+  }
+
+  function runOptimize() {
+    setOptimizeError(null);
+    const currentEval = safeEvaluate(plan);
+    if (!currentEval.result) {
+      setOptimizeError(currentEval.errors[0] ?? "Fix the plan before optimizing.");
+      return;
+    }
+    try {
+      const scenarioPlan = applyScenario(plan, plan.scenario);
+      const optimized = optimizePlan(scenarioPlan, plan.objective);
+      const nextPlan = applyOptimizedSpends(plan, optimized);
+      setBefore(currentEval.result);
+      setPlan(nextPlan);
+      setAfter(evaluatePlan(applyScenario(nextPlan, nextPlan.scenario)));
+    } catch (error) {
+      setOptimizeError(
+        error instanceof EngineError
+          ? error.message
+          : "Optimize failed for this plan.",
+      );
+    }
+  }
+
+  function saveCurrent() {
+    if (!evaluation.result || saved.length >= 3) {
+      return;
+    }
+    setSaved((current) => [
+      ...current,
+      { id: createId("save"), plan, result: evaluation.result! },
+    ]);
   }
 
   return (
@@ -120,6 +190,17 @@ export function PlannerApp() {
 
       <SummaryCards totals={evaluation.result?.totals ?? null} />
 
+      <OptimizePanel
+        objective={plan.objective}
+        onObjectiveChange={(objective: OptimizeObjective) =>
+          setPlan((current) => ({ ...current, objective }))
+        }
+        onOptimize={runOptimize}
+        error={optimizeError}
+        before={before}
+        after={after}
+      />
+
       <section className="panel p-4">
         <h2 className="text-lg font-semibold">Add a channel preset</h2>
         <p className="mt-1 text-sm text-muted">{PRESET_DISCLAIMER}</p>
@@ -182,6 +263,20 @@ export function PlannerApp() {
           totals={evaluation.result.totals}
         />
       ) : null}
+
+      {evaluation.result && evaluation.scenarios ? (
+        <PlanCharts
+          channels={scenarioChannels}
+          result={evaluation.result}
+          scenarios={evaluation.scenarios}
+        />
+      ) : null}
+
+      <ComparePlans
+        saved={saved}
+        onSaveCurrent={saveCurrent}
+        onRemove={(id) => setSaved((current) => current.filter((item) => item.id !== id))}
+      />
     </div>
   );
 }
