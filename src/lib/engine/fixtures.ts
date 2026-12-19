@@ -1,8 +1,6 @@
 import type { Channel, Plan } from "@/lib/types";
 
-export function makeChannel(
-  overrides: Partial<Channel> = {},
-): Channel {
+export function makeChannel(overrides: Partial<Channel> = {}): Channel {
   return {
     id: "search",
     name: "Google Search Ads",

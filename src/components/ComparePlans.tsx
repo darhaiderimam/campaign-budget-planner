@@ -50,6 +50,7 @@ export function ComparePlans({
                   type="button"
                   className="text-sm text-muted"
                   onClick={() => onRemove(item.id)}
+                  aria-label={`Remove ${item.plan.name} from comparison`}
                 >
                   Remove
                 </button>

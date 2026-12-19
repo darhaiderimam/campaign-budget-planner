@@ -121,9 +121,8 @@ describe("optimizer", () => {
   it("matches a brute-force search on a 2-channel conversion case", () => {
     const plan = twoChannelPlan();
     const optimized = optimizePlan(plan, "conversions");
-    const optimizedScore = evaluatePlan(
-      applyOptimizedSpends(plan, optimized),
-    ).totals.conversions;
+    const optimizedScore = evaluatePlan(applyOptimizedSpends(plan, optimized)).totals
+      .conversions;
 
     const a = plan.channels[0]!;
     const b = plan.channels[1]!;

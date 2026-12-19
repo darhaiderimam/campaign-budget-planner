@@ -27,9 +27,7 @@ export function decodePlan(encoded: string): ValidationResult<Plan> {
 }
 
 export function planFromSearch(search: string): ValidationResult<Plan> | null {
-  const params = new URLSearchParams(
-    search.startsWith("?") ? search.slice(1) : search,
-  );
+  const params = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search);
   const encoded = params.get("p");
   if (!encoded) {
     return null;

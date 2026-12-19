@@ -18,11 +18,7 @@ function assertSpend(spend: number): void {
   }
 }
 
-export function conversionsAtSpend(
-  rate: number,
-  k: number,
-  spend: number,
-): number {
+export function conversionsAtSpend(rate: number, k: number, spend: number): number {
   assertRateAndScale(rate, k);
   assertSpend(spend);
   if (spend === 0 || rate === 0) {

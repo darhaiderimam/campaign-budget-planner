@@ -147,14 +147,10 @@ export function PlanCharts({
               Math.max(channel.maxSpend, channel.spend, 1),
               20,
             );
-            const current = result.channels.find(
-              (row) => row.channelId === channel.id,
-            );
+            const current = result.channels.find((row) => row.channelId === channel.id);
             return (
               <article key={channel.id} className="panel p-4">
-                <h3 className="mb-3 font-semibold">
-                  {channel.name} response curve
-                </h3>
+                <h3 className="mb-3 font-semibold">{channel.name} response curve</h3>
                 <div className="h-56">
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={curve}>

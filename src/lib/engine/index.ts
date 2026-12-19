@@ -17,10 +17,7 @@ export {
   linearConversionsPerDollar,
 } from "@/lib/engine/funnel";
 export { evaluateChannel, evaluatePlan, sumTotals } from "@/lib/engine/metrics";
-export {
-  isFiniteNumber,
-  safeDiv,
-} from "@/lib/engine/numbers";
+export { isFiniteNumber, safeDiv } from "@/lib/engine/numbers";
 export {
   conversionsAtSpend,
   marginalConversionsAtSpend,

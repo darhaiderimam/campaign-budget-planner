@@ -29,6 +29,8 @@ import {
 import { parsePlanData } from "@/lib/schema";
 import { decodePlan, shareUrl } from "@/lib/share";
 import {
+  PLAN_STORAGE_KEY,
+  SAVED_STORAGE_KEY,
   loadSavedPlans,
   loadStoredPlan,
   saveSavedPlans,
@@ -118,7 +120,16 @@ function readBootState(encoded: string | null): BootState {
 }
 
 function getClientBootJson(encoded: string | null): string {
-  const key = `${encoded ?? ""}|${typeof localStorage === "undefined" ? "" : "client"}`;
+  let storedPlan = "";
+  let storedSaved = "";
+  try {
+    storedPlan = localStorage.getItem(PLAN_STORAGE_KEY) ?? "";
+    storedSaved = localStorage.getItem(SAVED_STORAGE_KEY) ?? "";
+  } catch {
+    storedPlan = "";
+    storedSaved = "";
+  }
+  const key = `${encoded ?? ""}|${storedPlan}|${storedSaved}`;
   if (key === bootCacheKey && bootCacheValue) {
     return bootCacheValue;
   }
@@ -136,6 +147,11 @@ export function PlannerApp() {
     () => JSON.stringify(SERVER_BOOT),
   );
   const boot = useMemo(() => JSON.parse(bootJson) as BootState, [bootJson]);
+  const hydrated = useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false,
+  );
   const [draftPlan, setDraftPlan] = useState<Plan | null>(null);
   const [draftSaved, setDraftSaved] = useState<ComparedPlan[] | null>(null);
   const [status, setStatus] = useState<string | null>(null);
@@ -154,6 +170,9 @@ export function PlannerApp() {
   }, [plan]);
 
   useEffect(() => {
+    if (!hydrated) {
+      return;
+    }
     saveStoredPlan(plan);
     saveSavedPlans(
       saved.map((item) => ({
@@ -162,7 +181,7 @@ export function PlannerApp() {
         plan: item.plan,
       })),
     );
-  }, [plan, saved]);
+  }, [hydrated, plan, saved]);
 
   function setPlan(updater: Plan | ((current: Plan) => Plan)) {
     setDraftPlan((current) => {
@@ -171,7 +190,9 @@ export function PlannerApp() {
     });
   }
 
-  function setSaved(updater: ComparedPlan[] | ((current: ComparedPlan[]) => ComparedPlan[])) {
+  function setSaved(
+    updater: ComparedPlan[] | ((current: ComparedPlan[]) => ComparedPlan[]),
+  ) {
     setDraftSaved((current) => {
       const base = current ?? boot.saved;
       return typeof updater === "function" ? updater(base) : updater;
@@ -214,9 +235,7 @@ export function PlannerApp() {
       setAfter(evaluatePlan(applyScenario(nextPlan, nextPlan.scenario)));
     } catch (error) {
       setOptimizeError(
-        error instanceof EngineError
-          ? error.message
-          : "Optimize failed for this plan.",
+        error instanceof EngineError ? error.message : "Optimize failed for this plan.",
       );
     }
   }
@@ -279,11 +298,15 @@ export function PlannerApp() {
           Split a budget. See the range.
         </h1>
         <p className="max-w-3xl text-muted">
-          Model spend across channels with diminishing returns. Results update as
-          you edit. This is a scenario model, not a forecast.
+          Model spend across channels with diminishing returns. Results update as you
+          edit. This is a scenario model, not a forecast.
         </p>
         <div className="mt-2 flex flex-wrap gap-2">
-          <button type="button" className="btn btn-primary" onClick={() => void copyShareLink()}>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => void copyShareLink()}
+          >
             Copy share link
           </button>
           <button type="button" className="btn btn-ghost" onClick={exportCsv}>
@@ -305,8 +328,10 @@ export function PlannerApp() {
             />
           </label>
         </div>
-        {status ?? boot.status ? (
-          <p className="text-sm text-muted">{status ?? boot.status}</p>
+        {(status ?? boot.status) ? (
+          <p className="text-sm text-muted" role="status" aria-live="polite">
+            {status ?? boot.status}
+          </p>
         ) : null}
       </header>
 
@@ -446,7 +471,9 @@ export function PlannerApp() {
       <ComparePlans
         saved={saved}
         onSaveCurrent={saveCurrent}
-        onRemove={(id) => setSaved((current) => current.filter((item) => item.id !== id))}
+        onRemove={(id) =>
+          setSaved((current) => current.filter((item) => item.id !== id))
+        }
       />
     </div>
   );

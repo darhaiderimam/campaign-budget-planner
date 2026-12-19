@@ -18,11 +18,7 @@ export function applyScenarioToChannel(
   const cpm = channel.cpm * multipliers.cost;
   const cpc = channel.cpc * multipliers.cost;
 
-  if (
-    !isFiniteNumber(conversionRate) ||
-    !isFiniteNumber(cpm) ||
-    !isFiniteNumber(cpc)
-  ) {
+  if (!isFiniteNumber(conversionRate) || !isFiniteNumber(cpm) || !isFiniteNumber(cpc)) {
     throw new EngineError("Scenario multipliers produced a non-finite value.");
   }
 
@@ -42,9 +38,7 @@ export function applyScenario(plan: Plan, scenario: ScenarioId): Plan {
   return {
     ...plan,
     scenario,
-    channels: plan.channels.map((channel) =>
-      applyScenarioToChannel(channel, scenario),
-    ),
+    channels: plan.channels.map((channel) => applyScenarioToChannel(channel, scenario)),
   };
 }
 

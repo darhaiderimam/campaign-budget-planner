@@ -26,9 +26,7 @@ describe("scenarios", () => {
   it("leaves expected scenario inputs unchanged", () => {
     const plan = makePlan();
     const expected = applyScenario(plan, "expected");
-    expect(expected.channels[0]?.conversionRate).toBe(
-      plan.channels[0]?.conversionRate,
-    );
+    expect(expected.channels[0]?.conversionRate).toBe(plan.channels[0]?.conversionRate);
     expect(evaluatePlan(expected).totals.conversions).toBeCloseTo(
       evaluatePlan(plan).totals.conversions,
       10,

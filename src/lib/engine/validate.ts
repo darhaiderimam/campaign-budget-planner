@@ -115,16 +115,10 @@ export function validatePlan(plan: Plan): string[] {
   );
   pushIf(
     errors,
-    plan.scenario !== "low" &&
-      plan.scenario !== "expected" &&
-      plan.scenario !== "high",
+    plan.scenario !== "low" && plan.scenario !== "expected" && plan.scenario !== "high",
     "Scenario must be low, expected, or high.",
   );
-  pushIf(
-    errors,
-    plan.channels.length === 0,
-    "Add at least one channel.",
-  );
+  pushIf(errors, plan.channels.length === 0, "Add at least one channel.");
   pushIf(
     errors,
     plan.channels.length > MAX_CHANNELS,

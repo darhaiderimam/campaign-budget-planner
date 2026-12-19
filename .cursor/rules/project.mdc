@@ -1,0 +1,15 @@
+---
+description: Campaign Budget Planner conventions
+alwaysApply: true
+---
+
+# Project rules
+
+- Keep all math in `src/lib/engine/` as pure TypeScript. No React or browser APIs there.
+- Do not use `any`. Shared types live in `src/lib/types.ts`.
+- Validate URL data, localStorage, and imported files with Zod in `src/lib/schema.ts`.
+- Round numbers only in display helpers (`src/lib/format.ts`), never inside the engine.
+- Guard divide-by-zero, NaN, and Infinity. Invalid input must show a validation message, never crash.
+- Wrap every localStorage read/write in try/catch.
+- Preset channel numbers are example values, not benchmarks.
+- After engine or UI changes, run `npm run lint && npm run typecheck && npm test && npm run build`.

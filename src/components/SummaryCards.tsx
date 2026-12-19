@@ -14,7 +14,10 @@ export function SummaryCards({ totals }: { totals: PlanTotals | null }) {
   ];
 
   return (
-    <section aria-label="Plan summary" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
+    <section
+      aria-label="Plan summary"
+      className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6"
+    >
       {cards.map((card) => (
         <article key={card.label} className="panel px-4 py-3">
           <p className="text-xs font-semibold uppercase tracking-wide text-muted">

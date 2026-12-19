@@ -39,9 +39,9 @@ export const SavedPlanSchema = z.object({
 
 export const SavedPlanListSchema = z.array(SavedPlanSchema).max(3);
 
-export function parsePlanData(data: unknown):
-  | { ok: true; value: Plan }
-  | { ok: false; errors: string[] } {
+export function parsePlanData(
+  data: unknown,
+): { ok: true; value: Plan } | { ok: false; errors: string[] } {
   const parsed = PlanSchema.safeParse(data);
   if (!parsed.success) {
     return {
@@ -52,9 +52,9 @@ export function parsePlanData(data: unknown):
   return { ok: true, value: parsed.data };
 }
 
-export function parseSavedPlans(data: unknown):
-  | { ok: true; value: SavedPlan[] }
-  | { ok: false; errors: string[] } {
+export function parseSavedPlans(
+  data: unknown,
+): { ok: true; value: SavedPlan[] } | { ok: false; errors: string[] } {
   const parsed = SavedPlanListSchema.safeParse(data);
   if (!parsed.success) {
     return {

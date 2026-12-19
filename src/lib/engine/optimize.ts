@@ -1,9 +1,4 @@
-import type {
-  Channel,
-  OptimizeObjective,
-  OptimizeResult,
-  Plan,
-} from "@/lib/types";
+import type { Channel, OptimizeObjective, OptimizeResult, Plan } from "@/lib/types";
 import { OPTIMIZER_STEPS } from "@/lib/engine/constants";
 import { EngineError } from "@/lib/engine/errors";
 import { evaluateChannel, evaluatePlan } from "@/lib/engine/metrics";
@@ -65,10 +60,7 @@ export function evenSplit(plan: Plan): Plan {
       if (channel.locked) {
         return channel;
       }
-      const spend = Math.min(
-        channel.maxSpend,
-        Math.max(channel.minSpend, share),
-      );
+      const spend = Math.min(channel.maxSpend, Math.max(channel.minSpend, share));
       return { ...channel, spend };
     }),
   };
@@ -103,14 +95,10 @@ export function optimizePlan(
     }
     if (channel.locked) {
       if (channel.spend < channel.minSpend - EPSILON) {
-        throw new EngineError(
-          `${channel.name}: locked spend is below min spend.`,
-        );
+        throw new EngineError(`${channel.name}: locked spend is below min spend.`);
       }
       if (channel.spend > channel.maxSpend + EPSILON) {
-        throw new EngineError(
-          `${channel.name}: locked spend is above max spend.`,
-        );
+        throw new EngineError(`${channel.name}: locked spend is above max spend.`);
       }
       continue;
     }

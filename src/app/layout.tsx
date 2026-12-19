@@ -26,18 +26,23 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
+        <a className="skip-link" href="#main">
+          Skip to content
+        </a>
         <div className="border-b border-line bg-panel">
-          <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-3">
+          <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
             <Link href="/" className="font-semibold">
               Campaign Budget Planner
             </Link>
-            <nav className="flex gap-4 text-sm">
+            <nav className="flex gap-4 text-sm" aria-label="Primary">
               <Link href="/">Planner</Link>
               <Link href="/methodology">Methodology</Link>
             </nav>
           </div>
         </div>
-        {children}
+        <div id="main" className="flex-1">
+          {children}
+        </div>
       </body>
     </html>
   );

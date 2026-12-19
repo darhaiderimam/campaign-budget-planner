@@ -31,10 +31,7 @@ export function linearConversionsPerDollar(channel: Channel): number {
   return rate;
 }
 
-export function impressionsAtSpend(
-  channel: Channel,
-  spend: number,
-): number | null {
+export function impressionsAtSpend(channel: Channel, spend: number): number | null {
   assertChannel(channel);
   assertSpend(spend);
   if (channel.costModel !== "cpm") {

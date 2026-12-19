@@ -6,7 +6,11 @@ import type {
   PlanTotals,
 } from "@/lib/types";
 import { EngineError } from "@/lib/engine/errors";
-import { clicksAtSpend, impressionsAtSpend, linearConversionsPerDollar } from "@/lib/engine/funnel";
+import {
+  clicksAtSpend,
+  impressionsAtSpend,
+  linearConversionsPerDollar,
+} from "@/lib/engine/funnel";
 import { isFiniteNumber, safeDiv } from "@/lib/engine/numbers";
 import {
   conversionsAtSpend,
@@ -21,7 +25,10 @@ function finiteOrThrow(value: number, label: string): number {
   return value;
 }
 
-export function evaluateChannel(channel: Channel, spend = channel.spend): ChannelMetrics {
+export function evaluateChannel(
+  channel: Channel,
+  spend = channel.spend,
+): ChannelMetrics {
   const channelErrors = validateChannel(channel);
   if (channelErrors.length) {
     throw new EngineError(channelErrors[0] ?? "Invalid channel.", channelErrors);
@@ -38,10 +45,7 @@ export function evaluateChannel(channel: Channel, spend = channel.spend): Channe
     channel.saturationScale,
     appliedSpend,
   );
-  const revenue = finiteOrThrow(
-    conversions * channel.valuePerConversion,
-    "Revenue",
-  );
+  const revenue = finiteOrThrow(conversions * channel.valuePerConversion, "Revenue");
   const impressions = impressionsAtSpend(channel, appliedSpend);
   const clicks = clicksAtSpend(channel, appliedSpend);
   const cpa = conversions === 0 ? null : safeDiv(appliedSpend, conversions);
@@ -93,10 +97,7 @@ export function evaluatePlan(plan: Plan): PlanResult {
   };
 }
 
-export function sumTotals(
-  channels: ChannelMetrics[],
-  budget: number,
-): PlanTotals {
+export function sumTotals(channels: ChannelMetrics[], budget: number): PlanTotals {
   let spend = 0;
   let impressions = 0;
   let clicks = 0;
